@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#fff7f9">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="용어 정리">
@@ -12,60 +12,107 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-  :root { --ink: #20242a; --muted: #787f88; --faint: #a0a6ae; --line: #d8dce1; --bar: #eceff2; --latest: #e4ecf5; color-scheme: light; }
+  :root { --back: #fff7f9; --ink: #4e3842; --muted: #826471; --accent: #d64672; --soft: #ffe7ee; --line: #fad8e2;
+    --bar: #ffbacf; --track: #faf3f6; --latest: #fff4d0; color-scheme: light; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { font: 14px/1.5 system-ui, -apple-system, "Malgun Gothic", sans-serif; color: var(--ink); background: #fff; }
-  #app { height: 100dvh; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px;
-    padding: calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom)); }
-  .small { font-size: 12px; color: var(--faint); }
-  .top { display: flex; justify-content: space-between; gap: 8px; }
+  body { font: 15px/1.45 system-ui, -apple-system, "Malgun Gothic", sans-serif; color: var(--ink); background: var(--back); word-break: keep-all; }
+  #app { height: 100dvh; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom)); }
+  header { display: grid; grid-template-columns: 84px 1fr; column-gap: 12px; align-items: center; }
+  #rabbit { width: 84px; height: 84px; }
+  .top { display: flex; align-items: center; gap: 6px; }
+  h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.25; }
+  #date { display: block; font-size: 12px; font-weight: normal; color: var(--muted); }
+  #message { position: relative; margin-top: 6px; padding: 8px 14px; min-height: 60px; display: flex; align-items: center; background: #fff; border: 1.5px solid var(--line);
+    border-radius: 18px; font-size: 14px; overflow-wrap: anywhere; }
+  #message::before { content: ""; position: absolute; left: -7px; top: 14px; width: 11px; height: 11px; background: #fff;
+    border: solid var(--line); border-width: 0 0 1.5px 1.5px; transform: rotate(45deg); }
+  #message.win { color: var(--accent); font-weight: bold; }
   .row { display: flex; gap: 6px; }
   .row button { flex: 1 1 auto; }
-  button { font: inherit; font-size: 13px; min-height: 40px; padding: 0 8px; color: var(--ink); background: #fff;
-    border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; touch-action: manipulation; }
+  button { font: inherit; font-size: 13px; min-height: 40px; padding: 0 7px; color: var(--ink); background: var(--soft);
+    border: 1.5px solid var(--soft); border-radius: 20px; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button:active { background: var(--bar); }
-  button:disabled { color: #c3c8ce; }
+  button:disabled { color: #c4acb6; background: var(--back); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .round { width: 40px; padding: 0; }
   form { display: flex; gap: 6px; margin: 0; }
+  form button { font-size: 15px; font-weight: bold; min-height: 46px; padding: 0 16px; border-radius: 23px; }
+  #add, #dialogOk { color: #fff; background: var(--accent); border-color: var(--accent); }
   /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대한다. */
-  input { font: inherit; font-size: 16px; min-width: 0; flex: 1; height: 40px; padding: 0 10px; color: var(--ink);
-    background: #fff; border: 1px solid var(--line); border-radius: 4px; }
-  #message { color: var(--muted); min-height: 21px; overflow-wrap: anywhere; }
-  .scroll { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); }
+  input { font: inherit; font-size: 16px; min-width: 0; flex: 1; height: 46px; padding: 0 18px; color: var(--ink);
+    background: #fff; border: 1.5px solid var(--line); border-radius: 23px; }
+  .small { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+  #tip { padding: 8px 16px; background: var(--latest); border-radius: 18px; font-weight: bold; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; background: #fff; border: 1.5px solid var(--line); border-radius: 20px; padding: 0 8px; }
+  #empty { height: 100%; display: grid; place-items: center; text-align: center; color: var(--muted); }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  th { position: sticky; top: 0; background: #fff; box-shadow: 0 1px var(--line); font-weight: normal; text-align: left; padding: 6px 8px; }
-  td { padding: 5px 8px; color: var(--faint); font-variant-numeric: tabular-nums; }
-  .n { width: 14%; text-align: right; } .s { width: 20%; text-align: right; } .r { width: 28%; }
-  td.w { color: var(--ink); overflow-wrap: anywhere; }
-  tr.latest { background: var(--latest); }
-  dialog { width: min(420px, calc(100vw - 32px)); max-height: 80dvh; border: 1px solid var(--line); border-radius: 6px; padding: 16px; color: var(--ink); }
-  dialog::backdrop { background: rgb(32 36 42 / .3); }
-  #dialogBody { white-space: pre-line; overflow-y: auto; max-height: 55dvh; margin-bottom: 12px; }
-  #dialogBody input { width: 100%; }
+  th { position: sticky; top: 0; z-index: 1; background: #fff; box-shadow: 0 1px var(--line); font-size: 13px; font-weight: normal; color: var(--muted); text-align: left; padding: 9px 6px 7px; }
+  td { padding: 7px 6px; font-variant-numeric: tabular-nums; }
+  .n { width: 13%; text-align: right; } .s { width: 20%; text-align: right; } .r { width: 35%; }
+  td.n, .far { color: var(--muted); }
+  td.w { overflow-wrap: anywhere; }
+  .track { display: block; border-radius: 12px; background: var(--track); position: relative; overflow: hidden; }
+  .track, .far { padding: 1px 10px; white-space: nowrap; }
+  .track i { position: absolute; inset: 0 auto 0 0; background: var(--bar); border-radius: 12px; }
+  .track b { position: relative; font-weight: normal; }
+  tr.latest td { background: var(--latest); }
+  tr.latest td:first-child { border-radius: 12px 0 0 12px; } tr.latest td:last-child { border-radius: 0 12px 12px 0; }
+  tr.answer td { color: var(--accent); font-weight: bold; }
+  dialog { width: min(420px, calc(100vw - 32px)); max-height: 84dvh; border: 0; border-radius: 24px; padding: 20px; color: var(--ink); background: var(--back); }
+  dialog::backdrop { background: rgb(78 56 66 / .35); }
+  #dialogBody { white-space: pre-line; overflow-y: auto; max-height: 60dvh; margin-bottom: 16px; }
+  #dialogBody input:not([type]) { width: 100%; }
+  #dialogBody label { display: flex; align-items: center; gap: 10px; min-height: 42px; }
+  #dialogBody label + label { padding-left: 24px; }
+  #dialogBody [type=checkbox] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+  [hidden] { display: none !important; }
+  @media (max-width: 350px) {
+    .row { gap: 4px; } .row button { font-size: 12px; padding: 0 3px; }
+    header { grid-template-columns: 68px 1fr; } #rabbit { width: 68px; height: 68px; }
+    form button { padding: 0 12px; }
+  }
+  /* 키보드가 올라와 화면이 낮아지면 목록이 보이도록 버튼 줄을 숨긴다. */
+  @media (max-height: 520px) {
+    #nav, #bottom, #date { display: none; }
+    header { grid-template-columns: 60px 1fr; } #rabbit { width: 60px; height: 60px; }
+    #app { gap: 6px; }
+  }
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="top small"><span id="title">불러오는 중</span><span id="offline"></span></div>
+  <header>
+    <div id="rabbit" aria-hidden="true"></div>
+    <div>
+      <div class="top">
+        <h1><span id="title">용어 정리</span><span id="date"></span></h1>
+        <button class="round" id="prev" aria-label="이전 문제">◀</button><button class="round" id="next" aria-label="다음 문제">▶</button>
+      </div>
+      <div id="message" role="status">준비하고 있어요.</div>
+    </div>
+  </header>
   <div class="row" id="nav">
-    <button id="today">최신</button><button id="prev">이전</button><button id="next">다음</button>
-    <button id="go">이동</button><button id="random">임의</button><button id="stats">현황</button>
+    <button id="today">오늘</button><button id="go">번호</button><button id="random">무작위</button>
+    <button id="stats">내 기록</button><button id="settings">설정</button><button id="help">도움말</button>
   </div>
-  <div class="small" id="hint"></div>
+  <div class="small"><span id="hint"></span><span id="offline"></span></div>
   <form id="form">
-    <input id="input" aria-label="용어" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
-    <button id="add">추가</button>
+    <input id="input" aria-label="추측할 단어" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+    <button id="add">추측</button>
+    <button id="tipButton" type="button" hidden>힌트</button>
   </form>
-  <div id="message" role="status"></div>
+  <div id="tip" role="status" hidden></div>
   <div class="scroll" id="scroll">
-    <table>
-      <thead><tr><th class="n" id="byNo">No</th><th id="bySim">용어</th><th class="s" id="bySim2">값</th><th class="r" id="bySim3">비고</th></tr></thead>
+    <div id="empty">아직 추측한 단어가 없어요.<br>떠오르는 단어를 아무거나 적어 보세요!</div>
+    <table id="table" hidden>
+      <thead><tr><th class="n" id="byNo">#</th><th id="bySim">추측한 단어</th><th class="s" id="bySim2">유사도</th><th class="r" id="bySim3">순위</th></tr></thead>
       <tbody id="list"></tbody>
     </table>
   </div>
-  <div class="row">
-    <button id="giveup">마감</button><button id="nearest">관련 용어</button><button id="copy">복사</button>
-    <button id="previous">이전 항목</button><button id="help">도움말</button>
+  <div class="row" id="bottom">
+    <button id="giveup">포기하기</button><button id="nearest">가까운 단어</button><button id="copy">결과 복사</button><button id="previous">이전 정답</button>
   </div>
 </div>
 <dialog id="dialog">

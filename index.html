@@ -15,7 +15,9 @@
   :root { --back: #fff7f9; --ink: #4e3842; --muted: #826471; --accent: #d64672; --soft: #ffe7ee; --line: #fad8e2;
     --bar: #ffbacf; --track: #faf3f6; --latest: #fff4d0; color-scheme: light; }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
+  /* 페이지 자체는 움직이지 않고 목록만 스크롤된다. */
+  html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+  body { position: fixed; inset: 0; }
   body { font: 15px/1.45 system-ui, -apple-system, "Malgun Gothic", sans-serif; color: var(--ink); background: var(--back); word-break: keep-all; }
   #app { height: 100dvh; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
     padding: calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom)); }
@@ -45,7 +47,7 @@
     background: #fff; border: 1.5px solid var(--line); border-radius: 23px; }
   .small { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
   #tip { padding: 8px 16px; background: var(--latest); border-radius: 18px; font-weight: bold; }
-  .scroll { flex: 1; min-height: 0; overflow-y: auto; background: #fff; border: 1.5px solid var(--line); border-radius: 20px; padding: 0 8px; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: #fff; border: 1.5px solid var(--line); border-radius: 20px; padding: 0 8px; }
   #empty { height: 100%; display: grid; place-items: center; text-align: center; color: var(--muted); }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th { position: sticky; top: 0; z-index: 1; background: #fff; box-shadow: 0 1px var(--line); font-size: 13px; font-weight: normal; color: var(--muted); text-align: left; padding: 9px 6px 7px; }
@@ -99,7 +101,7 @@
   </div>
   <div class="small"><span id="hint"></span><span id="offline"></span></div>
   <form id="form">
-    <input id="input" aria-label="추측할 단어" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+    <input id="input" aria-label="추측할 단어" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
     <button id="add">추측</button>
     <button id="tipButton" type="button" hidden>힌트</button>
   </form>

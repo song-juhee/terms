@@ -181,7 +181,14 @@ function fill() {
   $('list').replaceWith(body);
   $('table').hidden = !rows.length;
   $('empty').hidden = !!rows.length;
-  if (mark) mark.scrollIntoView({ block: 'center' }); else $('scroll').scrollTop = 0;
+  // scrollIntoView는 화면 전체를 움직일 수 있어서, 안 보일 때만 목록 안에서 스크롤한다.
+  const area = $('scroll'), head = 40;
+  if (!mark) area.scrollTop = 0;
+  else {
+    const a = area.getBoundingClientRect(), m = mark.getBoundingClientRect();
+    if (m.top < a.top + head) area.scrollTop -= a.top + head - m.top;
+    else if (m.bottom > a.bottom - 8) area.scrollTop += m.bottom - a.bottom + 8;
+  }
   const best = bestRank();
   setMood(game.solved ? 'solved' : game.gaveUp ? 'sad' : best <= 100 ? 'excited' : best <= 1000 ? 'happy' : 'curious');
   $('tipButton').hidden = !hintSettings[0];
@@ -205,7 +212,7 @@ function submit() {
   saved = saveGame();
   latest = row;
   if (r.rank === 0) sayFinished();
-  else say((repeated ? '이미 추측한 단어예요. ' : '') + "'" + r.word + "' 유사도 " + score(r) + ', ' + rankText(r));
+  else say((repeated ? '이미 했어요! ' : '') + "'" + r.word + "' 유사도 " + score(r) + ', ' + rankText(r));
   if (!saved) say('저장 공간이 없어서 기록을 저장하지 못했어요.');
   fill();
   $('input').value = '';
@@ -324,6 +331,10 @@ function bind() {
   $('settings').onclick = showSettings;
   $('tipButton').onclick = giveHint;
   $('form').onsubmit = e => { e.preventDefault(); submit(); };
+  // 엔터를 폼 전송으로 넘기지 않아야 키보드가 닫히지 않는다. 한글 조합 중이면 폼 전송에 맡긴다.
+  $('input').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(); } };
+  // 버튼을 눌러도 입력칸의 포커스를 뺏지 않아 키보드가 그대로 있다.
+  for (const id of ['add', 'tipButton']) $(id).onmousedown = e => e.preventDefault();
   $('byNo').onclick = () => { byOrder = true; fill(); };
   for (const id of ['bySim', 'bySim2', 'bySim3']) $(id).onclick = () => { byOrder = false; fill(); };
   $('giveup').onclick = () => show('이 문제를 포기하고 정답을 볼까요?', () => {

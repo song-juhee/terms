@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="용어 정리">
+<title>용어 정리</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --ink: #20242a; --muted: #787f88; --faint: #a0a6ae; --line: #d8dce1; --bar: #eceff2; --latest: #e4ecf5; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.5 system-ui, -apple-system, "Malgun Gothic", sans-serif; color: var(--ink); background: #fff; }
+  #app { height: 100dvh; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom)); }
+  .small { font-size: 12px; color: var(--faint); }
+  .top { display: flex; justify-content: space-between; gap: 8px; }
+  .row { display: flex; gap: 6px; }
+  .row button { flex: 1 1 auto; }
+  button { font: inherit; font-size: 13px; min-height: 40px; padding: 0 8px; color: var(--ink); background: #fff;
+    border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; touch-action: manipulation; }
+  button:active { background: var(--bar); }
+  button:disabled { color: #c3c8ce; }
+  form { display: flex; gap: 6px; margin: 0; }
+  /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대한다. */
+  input { font: inherit; font-size: 16px; min-width: 0; flex: 1; height: 40px; padding: 0 10px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+  #message { color: var(--muted); min-height: 21px; overflow-wrap: anywhere; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { position: sticky; top: 0; background: #fff; box-shadow: 0 1px var(--line); font-weight: normal; text-align: left; padding: 6px 8px; }
+  td { padding: 5px 8px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .n { width: 14%; text-align: right; } .s { width: 20%; text-align: right; } .r { width: 28%; }
+  td.w { color: var(--ink); overflow-wrap: anywhere; }
+  tr.latest { background: var(--latest); }
+  dialog { width: min(420px, calc(100vw - 32px)); max-height: 80dvh; border: 1px solid var(--line); border-radius: 6px; padding: 16px; color: var(--ink); }
+  dialog::backdrop { background: rgb(32 36 42 / .3); }
+  #dialogBody { white-space: pre-line; overflow-y: auto; max-height: 55dvh; margin-bottom: 12px; }
+  #dialogBody input { width: 100%; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top small"><span id="title">불러오는 중</span><span id="offline"></span></div>
+  <div class="row" id="nav">
+    <button id="today">최신</button><button id="prev">이전</button><button id="next">다음</button>
+    <button id="go">이동</button><button id="random">임의</button><button id="stats">현황</button>
+  </div>
+  <div class="small" id="hint"></div>
+  <form id="form">
+    <input id="input" aria-label="용어" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+    <button id="add">추가</button>
+  </form>
+  <div id="message" role="status"></div>
+  <div class="scroll" id="scroll">
+    <table>
+      <thead><tr><th class="n" id="byNo">No</th><th id="bySim">용어</th><th class="s" id="bySim2">값</th><th class="r" id="bySim3">비고</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+  <div class="row">
+    <button id="giveup">마감</button><button id="nearest">관련 용어</button><button id="copy">복사</button>
+    <button id="previous">이전 항목</button><button id="help">도움말</button>
+  </div>
+</div>
+<dialog id="dialog">
+  <div id="dialogBody"></div>
+  <div class="row"><button id="dialogCancel">취소</button><button id="dialogOk">확인</button></div>
+</dialog>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
